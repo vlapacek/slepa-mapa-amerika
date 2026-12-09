@@ -10,8 +10,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = {};
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["d3.min.js", "data.js", "shapes.js", "geo.js"]) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
-const { d3, TESTS, SHAPES, CATEGORIES, GEO } = ctx;
+for (const f of ["d3.min.js", "data.js", "shapes.js", "geo.js", "facts.js"]) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
+const { d3, TESTS, SHAPES, CATEGORIES, GEO, FACTS } = ctx;
 
 const errors = [];
 const err = (m) => errors.push(m);
@@ -39,6 +39,21 @@ function distanceTo(it, p) {
 
 const REQUIRED = ["v1", "v2", "na", "sa", "eu", "af", "as", "oc", "an", "svet"];
 for (const k of REQUIRED) if (!TESTS[k]) err(`chybí test ${k}`);
+
+const factTests = { ...TESTS, all: { items: [...TESTS.v1.items, ...TESTS.v2.items] } };
+const factIds = new Set();
+for (const [testId, test] of Object.entries(factTests)) {
+  const expected = [...new Set(test.items.map((it) => it.id))].sort();
+  expected.forEach((id) => factIds.add(id));
+  const file = path.join(root, "facts", "tests", `${testId}.md`);
+  if (!fs.existsSync(file)) { err(`${testId}: chybí Markdown seznam zajímavostí`); continue; }
+  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter((line) => line.startsWith("- `"));
+  const actual = lines.map((line) => line.match(/^- `([^`]+)`/)?.[1]).filter(Boolean).sort();
+  if (actual.length !== expected.length || actual.some((id, i) => id !== expected[i])) err(`${testId}: Markdown seznam neodpovídá položkám testu`);
+  for (const line of lines) if (!/\[Wikipedie\]\(https:\/\/(?:cs|en)\.wikipedia\.org\/wiki\/.+\)$/.test(line)) err(`${testId}: chybná citace v Markdown seznamu`);
+}
+for (const id of factIds) if (!FACTS[id]?.text || !/^https:\/\/(?:cs|en)\.wikipedia\.org\/wiki\//.test(FACTS[id]?.url || "")) err(`${id}: chybí zajímavost nebo citace`);
+for (const id of Object.keys(FACTS)) if (!factIds.has(id)) err(`${id}: zajímavost nemá odpovídající položku`);
 
 const waterNames = new Set([...GEO.rivers.features, ...GEO.lakes.features].map((f) => f.properties.n));
 for (const name of ["Danube", "Lake Ladoga", "Nile", "Lake Victoria", "Yangtze", "Lake Baikal", "Murray", "Lake Eyre North"]) {

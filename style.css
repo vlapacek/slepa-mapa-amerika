@@ -61,6 +61,8 @@ input[type=text] { width: 100%; font-size: 18px; padding: 8px; border-radius: 8p
 .feedback.good { background: #e8f5e9; color: #1b5e20; }
 .feedback.bad { background: #ffebee; color: #b71c1c; }
 .feedback.warn { background: #fff8e1; color: #8a6d00; }
+.fact { margin: 8px 0 0; padding-top: 7px; border-top: 1px solid currentColor; font-size: 14px; line-height: 1.45; }
+.fact a { color: inherit; font-weight: 700; white-space: nowrap; }
 .progress { height: 10px; background: #eee; border-radius: 5px; overflow: hidden; margin: 6px 0 2px; }
 .progress div { height: 100%; background: #4caf50; }
 .stats { font-size: 14px; color: #555; }
