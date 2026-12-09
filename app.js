@@ -94,9 +94,22 @@
 
   // ---------- UI: header ----------
   const testSel = document.getElementById("testSel");
-  for (const [k, t] of Object.entries(TESTS)) testSel.add(new Option(`${t.label} (${t.items.length})`, k));
-  testSel.add(new Option(`Vše dohromady (${TESTS.v1.items.length + TESTS.v2.items.length})`, "all"));
-  testSel.onchange = () => { state.test = testSel.value; restart(); };
+  const DEFAULT_VIEW = { rotate: [88, -12], fit: [[-172, 66], [-25, 70], [-35, -5], [-68, -58], [-100, 80], [-130, 15], [-178, 52]] };
+  const groups = new Map();
+  const addOpt = (group, opt) => {
+    if (!groups.has(group)) { const g = document.createElement("optgroup"); g.label = group; testSel.appendChild(g); groups.set(group, g); }
+    groups.get(group).appendChild(opt);
+  };
+  for (const [k, t] of Object.entries(TESTS)) {
+    addOpt(t.group || "Amerika", new Option(`${t.label} (${t.items.length})`, k));
+    if (k === "v2") addOpt("Amerika", new Option(`Vše dohromady (${TESTS.v1.items.length + TESTS.v2.items.length})`, "all"));
+  }
+  testSel.value = state.test;
+  testSel.onchange = () => {
+    state.test = testSel.value;
+    drawBase(); svg.call(zoom.transform, d3.zoomIdentity);
+    restart();
+  };
 
   document.querySelectorAll("#modes button").forEach((b) => (b.onclick = () => {
     document.querySelectorAll("#modes button").forEach((x) => x.classList.toggle("active", x === b));
@@ -144,8 +157,10 @@
     const el = document.getElementById("mapWrap");
     W = el.clientWidth; H = el.clientHeight;
     svg.attr("viewBox", `0 0 ${W} ${H}`);
-    projection = d3.geoAzimuthalEqualArea().rotate([88, -12]);
-    projection.fitExtent([[10, 10], [W - 10, H - 10]], { type: "MultiPoint", coordinates: [[-172, 66], [-25, 70], [-35, -5], [-68, -58], [-100, 80], [-130, 15], [-178, 52]] });
+    const view = (state.test !== "all" && TESTS[state.test].view) || DEFAULT_VIEW;
+    const ext = [[10, 10], [W - 10, H - 10]];
+    if (view.world) projection = d3.geoNaturalEarth1().fitExtent(ext, { type: "Sphere" });
+    else projection = d3.geoAzimuthalEqualArea().rotate(view.rotate).fitExtent(ext, { type: "MultiPoint", coordinates: view.fit });
     path = d3.geoPath(projection);
     gLand.selectAll("path").data(GEO.land.features).join("path").attr("class", "land").attr("d", path).attr("vector-effect", "non-scaling-stroke");
     gLakes.selectAll("path").data(GEO.lakes.features).join("path").attr("class", "lake").attr("d", path).attr("vector-effect", "non-scaling-stroke");
@@ -425,7 +440,10 @@
   });
 
   // for automated checks
-  window.__slepaMapa = { distanceTo, shapeOf, allItems: () => [...TESTS.v1.items, ...TESTS.v2.items] };
+  window.__slepaMapa = {
+    distanceTo, shapeOf, tests: TESTS,
+    allItems: () => [...new Map(Object.values(TESTS).flatMap((t) => t.items).map((i) => [i.id, i])).values()],
+  };
 
   drawBase();
   restart();
