@@ -1,6 +1,8 @@
 (() => {
   const CATS = window.CATEGORIES;
   const TESTS = window.TESTS;
+  const SHAPES = window.SHAPES || {};
+  const R_EARTH = 6371;
   const WATER = new Set(["ocean", "more", "zaliv", "pruliv"]);
   const GENERIC = new Set(["jezero", "ostrov", "ostrovy", "zaliv", "more", "ocean", "pruliv", "pruplav", "poloostrov",
     "pohori", "hory", "nizina", "vysocina", "reka", "mys", "souostrovi", "sije", "vodopady", "panev"]);
@@ -50,6 +52,43 @@
   }
   function grade(p) { return p >= 0.9 ? 1 : p >= 0.75 ? 2 : p >= 0.5 ? 3 : p >= 0.3 ? 4 : 5; }
 
+  // ---------- shapes & distance ----------
+  function shapeOf(item) {
+    return SHAPES[item.id] || { kind: "point", tol: item.tol || 100, geom: { type: "Point", coordinates: [item.lon, item.lat] } };
+  }
+  const vertexCache = new Map();
+  // all boundary / line vertices, densified so that the nearest vertex ≈ nearest point (step ≤ ~15 km)
+  function vertices(item) {
+    if (vertexCache.has(item.id)) return vertexCache.get(item.id);
+    const s = shapeOf(item), out = [], step = 15 / R_EARTH;
+    const lines = s.kind === "point" ? [[s.geom.coordinates]] : s.kind === "area" ? s.geom.coordinates.flat() : s.geom.coordinates;
+    for (const l of lines) {
+      for (let i = 0; i < l.length; i++) {
+        out.push(l[i]);
+        if (i + 1 < l.length) {
+          const d = d3.geoDistance(l[i], l[i + 1]);
+          if (d > step) {
+            const interp = d3.geoInterpolate(l[i], l[i + 1]), n = Math.ceil(d / step);
+            for (let j = 1; j < n; j++) out.push(interp(j / n));
+          }
+        }
+      }
+    }
+    vertexCache.set(item.id, out);
+    return out;
+  }
+  // distance in km from [lon,lat] to the item's point / area / curve, plus nearest point
+  function distanceTo(item, p) {
+    const s = shapeOf(item);
+    if (s.kind === "area" && d3.geoContains(s.geom, p)) return { km: 0, near: p };
+    let best = Infinity, near = null;
+    for (const v of vertices(item)) {
+      const d = d3.geoDistance(p, v);
+      if (d < best) { best = d; near = v; }
+    }
+    return { km: best * R_EARTH, near };
+  }
+
   const allItems = () => (state.test === "all" ? [...TESTS.v1.items, ...TESTS.v2.items] : TESTS[state.test].items);
   const activeItems = () => allItems().filter((i) => state.cats.has(i.cat));
 
@@ -62,7 +101,7 @@
   document.querySelectorAll("#modes button").forEach((b) => (b.onclick = () => {
     document.querySelectorAll("#modes button").forEach((x) => x.classList.toggle("active", x === b));
     state.mode = b.dataset.mode;
-    restart();
+    restart(false, false);
   }));
 
   function renderCats() {
@@ -86,7 +125,7 @@
   const tooltip = document.getElementById("tooltip");
   let projection, path, k = 1, W = 800, H = 600;
 
-  const zoom = d3.zoom().scaleExtent([1, 30]).on("zoom", (e) => {
+  const zoom = d3.zoom().scaleExtent([1, 40]).on("zoom", (e) => {
     k = e.transform.k;
     root.attr("transform", e.transform);
     applyScale();
@@ -113,34 +152,38 @@
     gRivers.selectAll("path").data(GEO.rivers.features).join("path").attr("class", "river").attr("d", path).attr("vector-effect", "non-scaling-stroke").attr("stroke-width", 0.8);
   }
 
-  function geoFeatures(item) {
-    if (!item.geo) return [];
-    const src = item.geo.type === "lake" ? GEO.lakes.features : GEO.rivers.features;
-    return src.filter((f) => item.geo.names.includes(f.properties.n) && (item.geo.maxCx == null || f.properties.cx < item.geo.maxCx));
-  }
-  function highlight(items, ok = false) {
-    const feats = [];
-    for (const it of items) for (const f of geoFeatures(it)) feats.push({ f, type: it.geo.type });
-    gHl.selectAll("path").data(feats).join("path")
-      .attr("class", (d) => (d.type === "lake" ? "hl-lake" : "hl-river") + (ok ? " ok" : ""))
-      .attr("d", (d) => path(d.f)).attr("vector-effect", "non-scaling-stroke").attr("stroke-width", (d) => (d.type === "lake" ? 2 : 3.5));
+  // highlight the real shape of items; each entry {item, cls: "cur"|"ok"|"bad"}
+  function drawShapes(list, extras = []) {
+    const data = list.map((d) => ({ ...d, s: shapeOf(d.item) }));
+    gHl.selectAll("*").remove();
+    for (const d of data) {
+      if (d.s.kind === "point") continue;
+      gHl.append("path").datum(d.s.geom).attr("class", `shape ${d.s.kind} ${d.cls}`).attr("d", path)
+        .attr("vector-effect", "non-scaling-stroke");
+    }
+    // pulsing ring for points and for shapes too small to see at the current zoom
+    for (const d of data) {
+      const [[x0, y0], [x1, y1]] = d.s.kind === "point" ? [[0, 0], [0, 0]] : path.bounds(d.s.geom);
+      const small = d.s.kind === "point" || Math.max(x1 - x0, y1 - y0) * k < 30;
+      if (!small) continue;
+      const c = d.s.kind === "point" ? projection(d.s.geom.coordinates) : [(x0 + x1) / 2, (y0 + y1) / 2];
+      gHl.append("circle").attr("class", "ring " + d.cls).attr("cx", c[0]).attr("cy", c[1]).datum({ ring: true });
+      if (d.s.kind === "point") gHl.append("circle").attr("class", "pt " + d.cls).attr("cx", c[0]).attr("cy", c[1]).datum({ pt: true });
+    }
+    for (const e of extras) e(gHl);
+    applyScale();
   }
 
-  // markers: list of {item, cls, label}
-  let markerData = [];
+  // markers (learn mode / results): list of {item, cls, label, tip, big}
   function drawMarkers(list, onClick) {
-    markerData = list;
     const g = gMarkers.selectAll("g.mk").data(list, (d) => d.item.id).join((enter) => {
       const g = enter.append("g").attr("class", "mk");
-      g.append("circle").attr("class", "pulse");
       g.append("circle").attr("class", "hit").attr("fill", "transparent");
       g.append("circle").attr("class", "marker");
       return g;
     });
     g.attr("transform", (d) => `translate(${projection([d.item.lon, d.item.lat])})`);
     g.select(".marker").attr("class", (d) => "marker " + (d.cls || "")).attr("fill", (d) => d.color || CATS[d.item.cat].color);
-    g.select(".pulse").style("display", (d) => (d.pulse ? null : "none"));
-    g.raise && g.filter((d) => d.pulse).raise();
     g.on("click", (e, d) => { e.stopPropagation(); onClick && onClick(d.item); })
       .on("mousemove", (e, d) => {
         if (!d.tip) return (tooltip.style.display = "none");
@@ -150,20 +193,28 @@
       })
       .on("mouseleave", () => (tooltip.style.display = "none"))
       .style("cursor", onClick ? "pointer" : "default");
-    const labels = list.filter((d) => d.label);
-    gLabels.selectAll("text").data(labels, (d) => d.item.id).join("text")
-      .attr("class", (d) => "label" + (WATER.has(d.item.cat) ? " water" : ""))
-      .attr("x", (d) => projection([d.item.lon, d.item.lat])[0])
-      .attr("y", (d) => projection([d.item.lon, d.item.lat])[1])
+    drawLabels(list.filter((d) => d.label));
+  }
+  function drawLabels(list) {
+    gLabels.selectAll("text").data(list, (d) => d.item.id).join("text")
+      .attr("class", (d) => "label" + (WATER.has(d.item.cat) ? " water" : "") + (d.lcls ? " " + d.lcls : ""))
+      .attr("x", (d) => projection(d.at || [d.item.lon, d.item.lat])[0])
+      .attr("y", (d) => projection(d.at || [d.item.lon, d.item.lat])[1])
       .text((d) => d.item.name);
     applyScale();
   }
+  function clearMap() { drawMarkers([]); gHl.selectAll("*").remove(); }
+
   function applyScale() {
     gMarkers.selectAll(".marker").attr("r", (d) => (d.big ? 8 : 5.5) / k).attr("stroke-width", 1.5 / k);
     gMarkers.selectAll(".hit").attr("r", 12 / k);
-    gMarkers.selectAll(".pulse").attr("r", 14 / k).attr("stroke-width", 3 / k);
+    gHl.selectAll(".ring").attr("r", 16 / k).attr("stroke-width", 3 / k);
+    gHl.selectAll(".pt").attr("r", 6 / k).attr("stroke-width", 1.5 / k);
+    gHl.selectAll(".click").attr("r", 6 / k).attr("stroke-width", 2 / k);
+    gHl.selectAll(".tolRing").attr("stroke-width", 1.5 / k).attr("stroke-dasharray", `${4 / k} ${3 / k}`);
+    gHl.selectAll(".gap").attr("stroke-width", 2 / k).attr("stroke-dasharray", `${6 / k} ${4 / k}`);
     gLabels.selectAll("text")
-      .attr("font-size", (d) => (d.item.cat === "ocean" ? 16 : 12.5) / k)
+      .attr("font-size", (d) => (d.item.cat === "ocean" ? 16 : d.lcls ? 15 : 12.5) / k)
       .attr("stroke-width", 3 / k)
       .attr("dx", 8 / k).attr("dy", 4 / k);
   }
@@ -176,22 +227,22 @@
   function learn() {
     const items = activeItems();
     const sel = state.selected;
-    drawMarkers(items.map((it) => ({ item: it, label: !state.hideLabels || (sel && sel.id === it.id), tip: !state.hideLabels, pulse: sel && sel.id === it.id, big: sel && sel.id === it.id })),
+    drawShapes(sel ? [{ item: sel, cls: "cur" }] : []);
+    drawMarkers(items.map((it) => ({ item: it, label: !state.hideLabels || (sel && sel.id === it.id), tip: !state.hideLabels, big: sel && sel.id === it.id })),
       (it) => { state.selected = it; learn(); });
-    highlight(sel ? [sel] : state.hideLabels ? [] : items.filter((i) => i.geo));
     const groups = Object.keys(CATS).filter((c) => state.cats.has(c)).map((c) => {
       const its = items.filter((i) => i.cat === c);
       if (!its.length) return "";
       return `<h3 style="color:${CATS[c].color};margin:10px 0 4px">${CATS[c].label}</h3><ul class="list">${its.map((i) => `<li data-id="${i.id}">${esc(i.name)}</li>`).join("")}</ul>`;
     }).join("");
     panel.innerHTML = `<h2>📖 Učení</h2>
-      <p class="hint">Prohlížej si mapu. Kolečkem myši nebo tlačítky přibližuj, tažením posouvej. Kliknutím na tečku nebo na název v seznamu se místo ukáže.</p>
+      <p class="hint">Prohlížej si mapu. Kolečkem myši nebo tlačítky přibližuj, tažením posouvej. Kliknutím na tečku nebo na název v seznamu se ukáže celá oblast, řeka nebo pohoří.</p>
       <label><input type="checkbox" id="hideL" ${state.hideLabels ? "checked" : ""}> Skrýt názvy (zkoušej se sám – klikni na tečku)</label>
       ${sel ? `<div class="feedback good" style="margin-top:10px">${catTag(sel)}<div class="question">${esc(sel.name)}</div></div>` : ""}
       <div style="margin-top:8px"><button class="panelBtn primary" id="startQ">▶ Spustit test</button></div>
       ${groups}`;
     panel.querySelector("#hideL").onchange = (e) => { state.hideLabels = e.target.checked; state.selected = null; learn(); };
-    panel.querySelector("#startQ").onclick = () => document.querySelector('#modes button[data-mode="choose"]').click();
+    panel.querySelector("#startQ").onclick = () => document.querySelector('#modes button[data-mode="find"]').click();
     panel.querySelectorAll(".list li").forEach((li) => (li.onclick = () => {
       state.selected = allItems().find((i) => i.id === li.dataset.id); learn(); zoomTo(state.selected, 3);
     }));
@@ -199,7 +250,7 @@
 
   // ---------- QUIZ ----------
   function startQuiz(items) {
-    state.quiz = { queue: shuffle(items), idx: 0, correct: 0, wrong: [], answered: false, last: null };
+    state.quiz = { queue: shuffle(items), idx: 0, correct: 0, wrong: [], answered: false, km: [] };
     question();
   }
   const cur = () => state.quiz.queue[state.quiz.idx];
@@ -210,33 +261,22 @@
       <div class="progress"><div style="width:${(q.idx / n) * 100}%"></div></div>`;
   }
 
-  function quizMarkers(extra = {}) {
-    const it = cur(), q = state.quiz;
-    const doneIds = new Set(q.queue.slice(0, q.idx).map((i) => i.id));
-    return activeItems().map((i) => {
-      const d = { item: i, cls: "dim" };
-      if (state.mode === "find") { d.color = "#555"; d.cls = doneIds.has(i.id) ? "done" : ""; }
-      if (state.mode !== "find" && i.id === it.id) Object.assign(d, { cls: "current", pulse: true, big: true });
-      Object.assign(d, extra[i.id] || {});
-      return d;
-    });
-  }
-
   function question() {
     const q = state.quiz;
     if (q.idx >= q.queue.length) return results();
     q.answered = false;
     const it = cur();
-    gHl.selectAll("*").remove();
+    clearMap();
     if (state.mode === "find") {
-      drawMarkers(quizMarkers(), onFindClick);
+      const s = shapeOf(it);
+      const what = s.kind === "point" ? `bod (uznává se do ${s.tol} km)` : s.kind === "line" ? `tok / linii (uznává se do ${s.tol} km)` : `oblast (klikni dovnitř, uznává se i do ${s.tol} km od okraje)`;
       panel.innerHTML = `<h2>🎯 Najdi na mapě</h2>${progressHtml()}
-        <p>Klikni na tečku, kde leží:</p>${catTag(it)}<div class="question">${esc(it.name)}</div>
+        <p>Klikni do mapy tam, kde leží:</p>${catTag(it)}<div class="question">${esc(it.name)}</div>
+        <p class="hint">Hledáš ${what}. Mapu můžeš přiblížit a posouvat – posun kliknutí nezapočítá.</p>
         <div id="fb"></div><div id="next"></div>`;
       return;
     }
-    drawMarkers(quizMarkers());
-    if (it.geo) highlight([it]);
+    drawShapes([{ item: it, cls: "cur" }]);
     if (state.mode === "choose") {
       const pool = allItems().filter((i) => i.id !== it.id);
       const same = shuffle(pool.filter((i) => i.cat === it.cat));
@@ -274,8 +314,8 @@
 
   function revealCurrent(ok) {
     const it = cur();
-    drawMarkers(quizMarkers({ [it.id]: { cls: ok ? "good" : "bad", label: true, pulse: true, big: true } }));
-    if (it.geo) highlight([it], ok);
+    drawShapes([{ item: it, cls: ok ? "ok" : "bad" }]);
+    drawLabels([{ item: it, lcls: "big" }]);
   }
 
   function answerChoose(id) {
@@ -300,24 +340,42 @@
     else feedback(false, `❌ ${val.trim() ? `„${esc(val.trim())}“ není správně. ` : ""}Správně je <b>${esc(it.name)}</b>.`);
   }
 
-  function onFindClick(clicked) {
+  // click anywhere on the map in "find" mode
+  svg.on("click.find", (e) => {
     const q = state.quiz;
-    if (q.answered) return;
-    const it = cur(), ok = clicked.id === it.id;
-    const extra = { [it.id]: { cls: "good", color: null, label: true, pulse: true, big: true } };
-    if (!ok) extra[clicked.id] = { cls: "bad", label: true, color: null };
-    drawMarkers(quizMarkers(extra), onFindClick);
-    if (it.geo) highlight([it], true);
-    feedback(ok, ok ? "✅ Správně!" : `❌ Tohle je <b>${esc(clicked.name)}</b>. Správné místo bliká zeleně.`);
-  }
+    if (state.mode !== "find" || !q || q.answered || q.idx >= q.queue.length) return;
+    const [x, y] = d3.pointer(e, root.node());
+    const ll = projection.invert([x, y]);
+    if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) return;
+    const it = cur(), s = shapeOf(it), { km, near } = distanceTo(it, ll);
+    const ok = km <= s.tol;
+    q.km.push(km);
+    drawShapes([{ item: it, cls: ok ? "ok" : "bad" }], [(g) => {
+      if (s.kind === "point") {
+        g.append("circle").attr("class", "tolRing").datum({})
+          .attr("cx", projection(s.geom.coordinates)[0]).attr("cy", projection(s.geom.coordinates)[1])
+          .attr("r", Math.abs(projection(s.geom.coordinates)[1] - projection([s.geom.coordinates[0], s.geom.coordinates[1] + s.tol / 111.2])[1]));
+      }
+      if (km > 0) g.append("path").attr("class", "gap").datum({ type: "LineString", coordinates: [ll, near] }).attr("d", path);
+      g.append("circle").attr("class", "click " + (ok ? "ok" : "bad")).attr("cx", x).attr("cy", y).datum({});
+    }]);
+    drawLabels([{ item: it, lcls: "big", at: km > 0 ? near : [it.lon, it.lat] }]);
+    const dist = km < 1 ? "přesně uvnitř 🎯" : `${Math.round(km)} km od cíle`;
+    feedback(ok, ok ? `✅ Správně! (${dist})` : `❌ Vedle – ${dist}. Správné místo je zvýrazněné.`);
+  });
 
   function results() {
     const q = state.quiz, n = q.queue.length, p = n ? q.correct / n : 0, g = grade(p);
-    drawMarkers(activeItems().map((i) => ({ item: i, cls: q.wrong.some((w) => w.id === i.id) ? "bad" : "good", color: null, label: q.wrong.some((w) => w.id === i.id), tip: true })));
-    highlight(q.wrong.filter((w) => w.geo));
+    const wrongIds = new Set(q.wrong.map((w) => w.id));
+    drawShapes(q.wrong.map((w) => ({ item: w, cls: "bad" })));
+    drawMarkers(activeItems().filter((i) => !wrongIds.has(i.id) || shapeOf(i).kind === "point")
+      .map((i) => ({ item: i, cls: wrongIds.has(i.id) ? "bad" : "good", color: null, tip: true })));
+    drawLabels(q.wrong.map((w) => ({ item: w })));
+    const avg = q.km.length ? Math.round(q.km.reduce((a, b) => a + b, 0) / q.km.length) : null;
     panel.innerHTML = `<h2>🏁 Výsledek</h2>
       <div class="grade" style="color:${g <= 2 ? "#2e7d32" : g === 3 ? "#e0a800" : "#c62828"}">${g}</div>
       <p style="text-align:center;font-size:18px">${q.correct} z ${n} správně (${Math.round(p * 100)} %)</p>
+      ${avg != null ? `<p style="text-align:center" class="stats">Průměrná odchylka: ${avg} km</p>` : ""}
       ${q.wrong.length ? `<p><b>Chyby</b> (na mapě červeně s názvem):</p><ul class="mist">${q.wrong.map((w) => `<li>${esc(w.name)}</li>`).join("")}</ul>
         <button class="panelBtn primary" id="rw">🔁 Procvičit jen chyby</button>` : `<p style="text-align:center;font-size:20px">🎉 Bez chyby! Výborně!</p>`}
       <button class="panelBtn" id="ra">↻ Celý test znovu</button>
@@ -336,14 +394,15 @@
       d3.zoomIdentity.translate(W / 2, H / 2).scale(s).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
   }
 
-  function restart(resetCats = true) {
+  function restart(resetCats = true, refit = true) {
     if (resetCats) { state.cats = new Set(Object.keys(CATS)); }
     renderCats();
     state.selected = null;
-    fitItems(activeItems());
+    if (refit) fitItems(activeItems());
+    clearMap();
     if (state.mode === "learn") return learn();
     const items = activeItems();
-    if (!items.length) { drawMarkers([]); panel.innerHTML = "<p>Vyber aspoň jednu kategorii.</p>"; return; }
+    if (!items.length) { panel.innerHTML = "<p>Vyber aspoň jednu kategorii.</p>"; return; }
     startQuiz(items);
   }
 
@@ -356,8 +415,17 @@
   });
 
   let rt;
-  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawBase(); svg.call(zoom.transform, d3.zoomIdentity); state.mode === "learn" ? learn() : state.quiz && (state.quiz.idx < state.quiz.queue.length ? redrawQuiz() : results()); }, 200); });
-  function redrawQuiz() { const q = state.quiz; if (q.answered) { q.idx++; } question(); }
+  window.addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      drawBase(); svg.call(zoom.transform, d3.zoomIdentity);
+      if (state.mode === "learn") learn();
+      else if (state.quiz) { if (state.quiz.answered) state.quiz.idx++; question(); }
+    }, 200);
+  });
+
+  // for automated checks
+  window.__slepaMapa = { distanceTo, shapeOf, allItems: () => [...TESTS.v1.items, ...TESTS.v2.items] };
 
   drawBase();
   restart();

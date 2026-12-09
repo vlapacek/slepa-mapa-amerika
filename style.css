@@ -19,6 +19,21 @@ main { flex: 1; display: flex; min-height: 0; }
 .hl-river { fill: none; stroke: #e53935; stroke-linecap: round; }
 .hl-lake { fill: #ef9a9a; stroke: #e53935; }
 .hl-river.ok { stroke: #2e7d32; } .hl-lake.ok { fill: #a5d6a7; stroke: #2e7d32; }
+.shape { pointer-events: none; stroke-linejoin: round; stroke-linecap: round; }
+.shape.area { fill: rgba(229,57,53,.35); stroke: #e53935; stroke-width: 2; }
+.shape.line { fill: none; stroke: #e53935; stroke-width: 4; }
+.shape.area.ok { fill: rgba(46,125,50,.35); stroke: #2e7d32; }
+.shape.line.ok { stroke: #2e7d32; }
+.shape.cur.area { animation: blink 1.4s infinite; }
+@keyframes blink { 50% { fill-opacity: .45; } }
+.ring { fill: none; stroke: #e53935; pointer-events: none; animation: pulse 1.2s infinite; }
+.ring.ok { stroke: #2e7d32; }
+.pt { fill: #e53935; stroke: #fff; pointer-events: none; }
+.pt.ok { fill: #2e7d32; }
+.click { fill: #ffeb3b; stroke: #222; pointer-events: none; }
+.gap { fill: none; stroke: #222; pointer-events: none; }
+.tolRing { fill: rgba(46,125,50,.12); stroke: #2e7d32; pointer-events: none; }
+.label.big { fill: #b71c1c; }
 .marker { stroke: #fff; cursor: pointer; }
 .marker.dim { opacity: .55; }
 .marker.current { fill: #e53935 !important; stroke: #fff; }
