@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slepá mapa – Amerika</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🌎 Slepá mapa – Amerika</h1>
+  <div class="controls">
+    <label>Test:
+      <select id="testSel"></select>
+    </label>
+    <div class="modes" id="modes">
+      <button data-mode="learn" class="active">📖 Učení</button>
+      <button data-mode="choose">🔘 Co je tady? (výběr)</button>
+      <button data-mode="type">✍️ Co je tady? (napiš)</button>
+      <button data-mode="find">🎯 Najdi na mapě</button>
+    </div>
+  </div>
+  <div class="cats" id="cats"></div>
+</header>
+
+<main>
+  <div id="mapWrap">
+    <svg id="map"></svg>
+    <div class="zoomBtns">
+      <button id="zIn" title="Přiblížit">+</button>
+      <button id="zOut" title="Oddálit">−</button>
+      <button id="zReset" title="Celá mapa">⤢</button>
+    </div>
+    <div id="tooltip"></div>
+  </div>
+
+  <aside id="panel"></aside>
+</main>
+
+<script src="d3.min.js"></script>
+<script src="geo.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

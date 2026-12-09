@@ -1,0 +1,58 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f4f1ea; color: #222; height: 100vh; display: flex; flex-direction: column; }
+header { padding: 8px 14px; background: #2e4a62; color: #fff; }
+header h1 { margin: 0 0 6px; font-size: 20px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+select { font-size: 15px; padding: 4px 6px; border-radius: 6px; }
+.modes button, .panelBtn, .opt { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid #bbb; background: #fff; cursor: pointer; }
+.modes button.active { background: #ffcc33; border-color: #e0a800; font-weight: 600; }
+.cats { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px; }
+.cats label { cursor: pointer; white-space: nowrap; }
+.cats .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; }
+main { flex: 1; display: flex; min-height: 0; }
+#mapWrap { flex: 1; position: relative; min-width: 0; }
+#map { width: 100%; height: 100%; display: block; background: #a9d3ee; cursor: grab; }
+#map:active { cursor: grabbing; }
+.land { fill: #f3e9c6; stroke: #9b8b62; }
+.lake { fill: #a9d3ee; stroke: #5f97bd; }
+.river { fill: none; stroke: #4f8fc0; stroke-linecap: round; }
+.hl-river { fill: none; stroke: #e53935; stroke-linecap: round; }
+.hl-lake { fill: #ef9a9a; stroke: #e53935; }
+.hl-river.ok { stroke: #2e7d32; } .hl-lake.ok { fill: #a5d6a7; stroke: #2e7d32; }
+.marker { stroke: #fff; cursor: pointer; }
+.marker.dim { opacity: .55; }
+.marker.current { fill: #e53935 !important; stroke: #fff; }
+.marker.good { fill: #2e7d32 !important; }
+.marker.bad { fill: #e53935 !important; }
+.marker.done { opacity: .35; }
+.pulse { fill: none; stroke: #e53935; pointer-events: none; animation: pulse 1.2s infinite; }
+@keyframes pulse { 0% { opacity: 1; } 100% { opacity: 0; } }
+.label { pointer-events: none; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-linejoin: round; fill: #222; font-weight: 600; }
+.label.water { fill: #0d47a1; font-style: italic; }
+.zoomBtns { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 4px; }
+.zoomBtns button { width: 34px; height: 34px; font-size: 20px; border-radius: 6px; border: 1px solid #888; background: #fff; cursor: pointer; }
+#tooltip { position: absolute; pointer-events: none; background: #333; color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 14px; display: none; white-space: nowrap; }
+aside { width: 360px; padding: 14px; background: #fff; border-left: 1px solid #ccc; overflow-y: auto; }
+aside h2 { margin-top: 0; font-size: 19px; }
+.question { font-size: 22px; font-weight: 700; margin: 10px 0; color: #2e4a62; }
+.cat-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; color: #fff; font-size: 13px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; font-size: 17px; padding: 10px; }
+.opt:hover { background: #fff7d6; }
+.opt.good { background: #c8e6c9; border-color: #2e7d32; }
+.opt.bad { background: #ffcdd2; border-color: #c62828; }
+input[type=text] { width: 100%; font-size: 18px; padding: 8px; border-radius: 8px; border: 1px solid #999; }
+.feedback { margin: 10px 0; padding: 8px 10px; border-radius: 8px; font-size: 16px; }
+.feedback.good { background: #e8f5e9; color: #1b5e20; }
+.feedback.bad { background: #ffebee; color: #b71c1c; }
+.feedback.warn { background: #fff8e1; color: #8a6d00; }
+.progress { height: 10px; background: #eee; border-radius: 5px; overflow: hidden; margin: 6px 0 2px; }
+.progress div { height: 100%; background: #4caf50; }
+.stats { font-size: 14px; color: #555; }
+.panelBtn { margin: 4px 4px 4px 0; }
+.panelBtn.primary { background: #2e4a62; color: #fff; border-color: #2e4a62; }
+.grade { font-size: 48px; font-weight: 800; text-align: center; }
+ul.mist { padding-left: 18px; } ul.mist li { margin: 3px 0; }
+.list { columns: 1; font-size: 14px; } .list li { cursor: pointer; } .list li:hover { text-decoration: underline; }
+.hint { font-size: 13px; color: #666; }
+@media (max-width: 800px) { main { flex-direction: column; } aside { width: auto; border-left: 0; border-top: 1px solid #ccc; max-height: 45vh; } #mapWrap { min-height: 50vh; } }
