@@ -2,6 +2,7 @@
   const CATS = window.CATEGORIES;
   const TESTS = window.TESTS;
   const SHAPES = window.SHAPES || {};
+  const FACTS = window.FACTS || {};
   const R_EARTH = 6371;
   const WATER = new Set(["ocean", "more", "zaliv", "pruliv"]);
   const GENERIC = new Set(["jezero", "ostrov", "ostrovy", "zaliv", "more", "ocean", "pruliv", "pruplav", "poloostrov",
@@ -320,7 +321,10 @@
     const q = state.quiz;
     q.answered = true;
     if (ok) q.correct++; else q.wrong.push(cur());
-    panel.querySelector("#fb").innerHTML = `<div class="feedback ${ok === "typo" ? "warn" : ok ? "good" : "bad"}">${html}</div>`;
+    const it = cur(), fact = FACTS[it.id];
+    if (!fact) throw new Error(`Chybí zajímavost pro ${it.id}`);
+    panel.querySelector("#fb").innerHTML = `<div class="feedback ${ok === "typo" ? "warn" : ok ? "good" : "bad"}">${html}
+      <p class="fact"><strong>💡 Zajímavost:</strong> ${esc(fact.text)} <a href="${esc(fact.url)}" target="_blank" rel="noopener noreferrer">Wikipedie</a></p></div>`;
     panel.querySelector("#next").innerHTML = `<button class="panelBtn primary" id="nb">Další ➜</button>`;
     panel.querySelector("#nb").onclick = next;
     panel.querySelector("#nb").focus();
