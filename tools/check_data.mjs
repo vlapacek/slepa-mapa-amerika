@@ -10,8 +10,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = {};
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["d3.min.js", "data.js", "shapes.js"]) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
-const { d3, TESTS, SHAPES, CATEGORIES } = ctx;
+for (const f of ["d3.min.js", "data.js", "shapes.js", "geo.js"]) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
+const { d3, TESTS, SHAPES, CATEGORIES, GEO } = ctx;
 
 const errors = [];
 const err = (m) => errors.push(m);
@@ -39,6 +39,11 @@ function distanceTo(it, p) {
 
 const REQUIRED = ["v1", "v2", "na", "sa", "eu", "af", "as", "oc", "an", "svet"];
 for (const k of REQUIRED) if (!TESTS[k]) err(`chybí test ${k}`);
+
+const waterNames = new Set([...GEO.rivers.features, ...GEO.lakes.features].map((f) => f.properties.n));
+for (const name of ["Danube", "Lake Ladoga", "Nile", "Lake Victoria", "Yangtze", "Lake Baikal", "Murray", "Lake Eyre North"]) {
+  if (!waterNames.has(name)) err(`podkladová mapa: chybí vodstvo ${name}`);
+}
 
 const seen = new Map();
 for (const [k, t] of Object.entries(TESTS)) {
