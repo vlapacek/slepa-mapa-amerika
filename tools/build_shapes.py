@@ -127,6 +127,176 @@ SPEC = {
     "x-nikaragua": ("lake", ["Lago de Nicaragua"], 50),
 }
 
+# Položky ostatních kontinentů (bez filtru na západní polokouli); volitelný filtr dostává (cx, cy)
+SPEC_WORLD = {
+    "o-indicky": ("marine", ["INDIAN OCEAN"], 50),
+    # Jižní Amerika
+    "sa-magalhaes": ("marine", ["Estrecho de Magellanes"], 60),
+    "sa-guayaquil": ("marine", ["Golfo de Guayaquil"], 50),
+    "sa-maracaibo": ("marine", ["Lago de Maracaibo"], 50),
+    "sa-guyana": ("region", ["GUIANA HIGHLANDS"], 100),
+    "sa-patagonie": ("region", ["PATAGONIA"], 100),
+    "sa-atacama": ("region", ["DESIERTO DE ATACAMA"], 80),
+    "sa-pantanal": ("region", ["PANTANAL"], 60),
+    "sa-llanos": ("region", ["LLANOS"], 80),
+    "sa-uyuni": ("region", ["Salar de Uyuni"], 50),
+    "sa-falklandy": ("region", ["FALKLAND IS."], 60),
+    "sa-chiloe": ("region", ["Isla de Chiloé"], 50),
+    "sa-marajo": ("region", ["Ilha de Marajó"], 50),
+    "sa-parana": ("river", ["Paraná"], 80),
+    "sa-saofrancisco": ("river", ["São  Francisco"], 80),
+    "sa-madeira": ("river", ["Madeira"], 80),
+    # Evropa
+    "eu-stredozemni": ("marine", ["Mediterranean Sea", "Adriatic Sea", "Aegean Sea", "Tyrrhenian Sea", "Ionian Sea",
+                                  "Ligurian Sea", "Balearic Sea", "Alboran Sea", "Sea of Crete"], 50),
+    "eu-severni": ("marine", ["North Sea"], 50),
+    "eu-baltske": ("marine", ["Baltic Sea", "Gulf of Bothnia", "Gulf of Finland", "Gulf of Riga"], 50),
+    "eu-cerne": ("marine", ["Black Sea"], 50),
+    "eu-jaderske": ("marine", ["Adriatic Sea"], 50),
+    "eu-barentsovo": ("marine", ["Barents Sea"], 50),
+    "eu-biskajsky": ("marine", ["Bay of Biscay"], 50),
+    "eu-botnicky": ("marine", ["Gulf of Bothnia"], 50),
+    "eu-lamans": ("marine", ["English Channel"], 50),
+    "eu-gibraltar": ("marine", ["Strait of Gibraltar"], 60),
+    "eu-skandinavsky": ("region", ["SCANDINAVIA"], 60),
+    "eu-pyrenejsky": ("region", ["PENÍNSULA IBÉRICA"], 60),
+    "eu-balkansky": ("region", ["BALKAN PEN."], 60),
+    "eu-krym": ("region", ["CRIMEA"], 50),
+    "eu-island": ("region", ["ICELAND"], 50),
+    "eu-britanie": ("region", ["GREAT BRITAIN"], 50),
+    "eu-irsko": ("region", ["IRELAND"], 50),
+    "eu-sicilie": ("region", ["Sicilia"], 50),
+    "eu-kreta": ("region", ["Crete"], 50),
+    "eu-alpy": ("region", ["ALPS"], 80),
+    "eu-pyreneje": ("region", ["PYRENEES"], 80),
+    "eu-karpaty": ("region", ["CARPATHIAN MOUNTAINS", "Transylvanian Alps", "Tatra Mts."], 80),
+    "eu-ural": ("region", ["URAL MOUNTAINS"], 100),
+    "eu-kavkaz": ("region", ["CAUCASUS MTS."], 80),
+    "eu-dunaj": ("river", ["Danube", "Donau", "Bratul Chillia", "Bratul Sulina", "Bratul Sfintu Gheorghe"], 80),
+    "eu-ryn": ("river", ["Rhein", "Rhin", "Rhine", "Nederrijn", "Waal", "Lek"], 80),
+    "eu-volha": ("river", ["Volga"], 80),
+    "eu-labe": ("river", ["Elbe"], 80),
+    "eu-dnepr": ("river", ["Dnepre", "Dnipro"], 80),
+    "eu-ladozske": ("lake", ["Lake Ladoga"], 40),
+    "eu-zenevske": ("lake", ["Lake Geneva"], 40),
+    # Afrika
+    "af-rude": ("marine", ["Red Sea"], 50),
+    "af-guinejsky": ("marine", ["Gulf of Guinea", "Bight of Benin", "Bight of Biafra"], 50),
+    "af-adensky": ("marine", ["Gulf of Aden"], 50),
+    "af-mosambicky": ("marine", ["Mozambique Channel"], 60),
+    "af-mandab": ("marine", ["Bab el Mandeb"], 60),
+    "af-suez": ("river", ["Suez Canal"], 80),
+    "af-somalsky": ("region", ["SOMALI PENINSULA"], 60),
+    "af-madagaskar": ("region", ["MADAGASCAR"], 50),
+    "af-kanarske": ("region", ["ISLAS CANARIAS"], 80),
+    "af-kapverdy": ("region", ["ILHAS DE CABO VERDE"], 80),
+    "af-zanzibar": ("region", ["Zanzibar I."], 60),
+    "af-atlas": ("region", ["ATLAS MOUNTAINS", "HAUT ATLAS", "Moyen Atlas", "Anti Atlas", "ATLAS SAHARIEN", "Atlas Tellien"], 80),
+    "af-sahara": ("region", ["SAHARA"], 100),
+    "af-kalahari": ("region", ["KALAHARI DESERT"], 100),
+    "af-namib": ("region", ["NAMIB DESERT"], 80),
+    "af-etiopska": ("region", ["ETHIOPIAN HIGHLANDS"], 100),
+    "af-draci": ("region", ["DRAKENSBERG"], 80),
+    "af-kongopanev": ("region", ["CONGO BASIN"], 100),
+    "af-rift": ("region", ["GREAT RIFT VALLEY"], 80),
+    "af-nil": ("river", ["Nile", "El Bahr el Abyad", "Bahr el Jebel", "Albert Nile", "Victoria Nile", "Rosetta Branch",
+                         "Damietta Branch", "El Bahr el Azraq", "Abay"], 80),
+    "af-kongo": ("river", ["Congo", "Lualaba"], 80),
+    "af-niger": ("river", ["Niger"], 80),
+    "af-zambezi": ("river", ["Zambezi"], 80),
+    "af-oranzska": ("river", ["Orange"], 80),
+    "af-viktoriino": ("lake", ["Lake Victoria"], 50),
+    "af-tanganika": ("lake", ["Lake Tanganyika"], 50),
+    "af-malawi": ("lake", ["Lake Malawi"], 50),
+    "af-cadske": ("lake", ["Lake Chad"], 50),
+    # Asie
+    "as-arabske": ("marine", ["Arabian Sea"], 50),
+    "as-jihocinske": ("marine", ["South China Sea"], 50),
+    "as-japonske": ("marine", ["Sea of Japan"], 50),
+    "as-beringovo": ("marine", ["Bering Sea"], 50),
+    "as-kaspicke": ("marine", ["Caspian Sea"], 50),
+    "as-bengalsky": ("marine", ["Bay of Bengal"], 50),
+    "as-persky": ("marine", ["Persian Gulf"], 50),
+    "as-malacky": ("marine", ["Strait of Malacca"], 60),
+    "as-arabsky": ("region", ["ARABIAN PENINSULA"], 60),
+    "as-prednii": ("region", ["INDIA"], 60),
+    "as-zadnii": ("region", ["INDOCHINA PENINSULA"], 60),
+    "as-malajsky": ("region", ["MALAY PENINSULA"], 60),
+    "as-korejsky": ("region", ["KOREA"], 60),
+    "as-kamcatka": ("region", ["KAMCHATKA PENINSULA"], 60),
+    "as-japonsko": ("region", ["JAPAN"], 60),
+    "as-sumatra": ("region", ["SUMATRA"], 50),
+    "as-kalimantan": ("region", ["BORNEO"], 50),
+    "as-srilanka": ("region", ["SRI LANKA"], 50),
+    "as-filipiny": ("region", ["PHILIPPINES"], 80),
+    "as-himalaj": ("region", ["HIMALAYAS"], 80),
+    "as-tibet": ("region", ["PLATEAU OF TIBET"], 100),
+    "as-tansan": ("region", ["TIAN SHAN"], 80),
+    "as-gobi": ("region", ["GOBI DESERT"], 100),
+    "as-zapsib": ("region", ["WESTERN SIBERIAN PLAIN"], 100),
+    "as-dekan": ("region", ["DECCAN PLATEAU"], 100),
+    "as-jangcetiang": ("river", ["Chang Jiang", "Yangtze", "Jinsha"], 80),
+    "as-chuangche": ("river", ["Huang"], 80),
+    "as-ganga": ("river", ["Ganges"], 80),
+    "as-ob": ("river", ["Ob"], 80),
+    "as-jenisej": ("river", ["Yenisey", "Verkhniy Yenisey"], 80),
+    "as-lena": ("river", ["Lena"], 80),
+    "as-bajkal": ("lake", ["Lake Baikal"], 50),
+    # Austrálie a Oceánie
+    "oc-koralove": ("marine", ["Coral Sea"], 50),
+    "oc-tasmanovo": ("marine", ["Tasman Sea"], 50),
+    "oc-arafurske": ("marine", ["Arafura Sea"], 50),
+    "oc-timorske": ("marine", ["Timor Sea"], 50),
+    "oc-carpentaria": ("marine", ["Gulf of Carpentaria"], 50),
+    "oc-velkyaz": ("marine", ["Great Australian Bight"], 50),
+    "oc-bass": ("marine", ["Bass Strait"], 60),
+    "oc-torres": ("marine", ["Torres Strait"], 60),
+    "oc-cook": ("marine", ["Cook Strait"], 60),
+    "oc-york": ("region", ["CAPE YORK PEN."], 60),
+    "oc-arnhem": ("region", ["ARNHEM LAND"], 60),
+    "oc-novaguinea": ("region", ["NEW GUINEA"], 50),
+    "oc-tasmanie": ("region", ["TASMANIA"], 50),
+    "oc-severni": ("region", ["NORTH ISLAND"], 50),
+    "oc-jizni": ("region", ["SOUTH ISLAND"], 50),
+    "oc-kaledonie": ("region", ["NOUVELLE-CALÉDONIE"], 60),
+    "oc-fidzi": ("region", ["Viti Levu", "Vanua Levu", "Taveuni", "Kadavu"], 80),
+    "oc-havaj": ("region", ["HAWAIIAN ISLANDS"], 80),
+    "oc-salamoun": ("region", ["SOLOMON ISANDS"], 80),
+    "oc-utes": ("marine", ["Great Barrier Reef"], 60),
+    "oc-predelove": ("region", ["GREAT DIVIDING RANGE"], 80),
+    "oc-pisecna": ("region", ["GREAT SANDY DESERT"], 80),
+    "oc-viktoriina": ("region", ["GREAT VICTORIA DESERT"], 80),
+    "oc-nullarbor": ("region", ["NULLARBOR PLAIN"], 80),
+    "oc-arteska": ("region", ["GREAT ARTESIAN BASIN"], 100),
+    "oc-zapplosina": ("region", ["WESTERN PLATEAU"], 100),
+    "oc-alpy": ("region", ["SOUTHERN ALPS"], 60),
+    "oc-murray": ("river", ["Murray"], 80),
+    "oc-darling": ("river", ["Darling"], 80),
+    "oc-eyre": ("lake", ["Lake Eyre North", "Lake Eyre South"], 50),
+    # Antarktida
+    "an-rossovo": ("marine", ["Ross Sea"], 60),
+    "an-weddellovo": ("marine", ["Weddell Sea"], 60),
+    "an-amundsenovo": ("marine", ["Amundsen Sea"], 60),
+    "an-bellingshausen": ("marine", ["Bellingshausen Sea"], 60),
+    "an-davisovo": ("marine", ["Davis Sea"], 60),
+    # an-scotia: v Natural Earth jen malý útržek u Jižních Shetland → v data.js jako bod s velkou tolerancí
+    "an-mcmurdo": ("marine", ["McMurdo Sound"], 60),
+    "an-poloostrov": ("region", ["Antarctic Peninsula"], 60),
+    "an-shetlandy": ("region", ["South Shetland Islands"], 60),
+    "an-orkneje": ("region", ["South Orkney Islands"], 60),
+    "an-alexandr": ("region", ["Alexander Island"], 50),
+    "an-ross": ("region", ["Ross Island"], 50),
+    "an-berkner": ("region", ["Berkner Island"], 50),
+    "an-maud": ("region", ["Queen Maud Land"], 80),
+    "an-byrd": ("region", ["Marie Byrd Land"], 80),
+    "an-viktoriina": ("region", ["Victoria Land"], 80),
+    "an-wilkes": ("region", ["Wilkes Land"], 80),
+    "an-transant": ("region", ["Transantarctic Mountains"], 80),
+    "an-ellsworth": ("region", ["Ellsworth Mountains"], 80),
+    "an-plosina": ("region", ["Polar Plateau"], 100),
+    "eu-apeninsky": ("region", [], 60),
+}
+
 # Ručně obkreslená Mississippská nížina (údolí dolní Mississippi)
 EXTRA_POLY = {
     "s-missnizina": [[-89.2, 37.3], [-88.8, 36.6], [-89.6, 35.0], [-90.4, 33.0], [-90.6, 31.0], [-89.6, 30.4],
@@ -148,6 +318,12 @@ REPLACE = {
     "x-yucatanpr": ("line", [[-86.8, 21.55], [-84.95, 21.87]]),
     "x-vavrinec": ("line", [[-76.4, 44.1], [-75.6, 44.6], [-74.5, 45.2], [-73.5, 45.6], [-72.5, 46.3],
                             [-71.2, 46.8], [-70.2, 47.4], [-69.0, 48.3], [-67.5, 49.2]]),
+    # Apeninský poloostrov (jižně od spojnice La Spezia – Rimini); Natural Earth jej nemá
+    "eu-apeninsky": ("area", [[9.8, 44.1], [10.3, 43.5], [11.0, 42.6], [11.8, 42.1], [12.6, 41.4], [13.6, 41.2],
+                              [14.1, 40.8], [14.9, 40.2], [15.6, 40.0], [15.8, 39.4], [16.1, 38.8], [15.65, 38.0],
+                              [16.1, 37.95], [16.6, 38.45], [17.15, 39.0], [17.1, 39.4], [16.5, 39.7], [17.0, 40.4],
+                              [17.9, 40.3], [18.5, 40.1], [18.0, 40.65], [16.9, 41.15], [15.95, 41.5], [16.15, 41.9],
+                              [15.1, 41.95], [14.0, 42.6], [13.6, 43.5], [12.6, 44.05], [9.8, 44.1]]),
 }
 
 def thin(ring, min_deg, closed):
@@ -198,7 +374,7 @@ def bbox_size(geom):
     return max(max(xs) - min(xs), max(ys) - min(ys))
 
 shapes = {}
-for item, spec in SPEC.items():
+for item, spec, legacy in [(k, v, True) for k, v in SPEC.items()] + [(k, v, False) for k, v in SPEC_WORLD.items()]:
     layer, names, tol = spec[:3]
     flt = spec[3] if len(spec) > 3 else None
     kind, parts, found = None, [], set()
@@ -209,9 +385,11 @@ for item, spec in SPEC.items():
         g = f["geometry"]
         pts = list(coords_iter(g["coordinates"]))
         cx = sum(p[0] for p in pts) / len(pts)
-        if not any(p[0] < -25 or p[0] > 165 for p in pts):
+        cy = sum(p[1] for p in pts) / len(pts)
+        # původní (americké) položky: jen útvary na západní polokouli
+        if legacy and not any(p[0] < -25 or p[0] > 165 for p in pts):
             continue
-        if flt and not flt(cx):
+        if flt and not (flt(cx) if legacy else flt(cx, cy)):
             continue
         size = bbox_size(g)
         min_deg = 0.4 if size > 40 else 0.15 if size > 10 else 0.04 if size > 2 else 0.01
